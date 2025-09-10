@@ -1,0 +1,439 @@
+"use client"
+
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+
+interface GameState {
+  currentStep: number
+  answers: string[]
+  showModal: boolean
+  modalMessage: string
+  modalButton: string
+}
+
+export default function RomanticGame() {
+  const [gameState, setGameState] = useState<GameState>({
+    currentStep: 0,
+    answers: [],
+    showModal: false,
+    modalMessage: "",
+    modalButton: "",
+  })
+
+  const [showLetter, setShowLetter] = useState(false)
+  const [letterOpening, setLetterOpening] = useState(false)
+  const [foodAnswer, setFoodAnswer] = useState("")
+
+  const handleColorAnswer = (option: string) => {
+    let message = ""
+    if (option === "rosa") {
+      message = "ah eeee rapá, eu sabia, eu acertei"
+    } else {
+      message = "ih rapa, quase acertei, mas independente minha fia, eu te amo"
+    }
+
+    setGameState((prev) => ({
+      ...prev,
+      answers: [...prev.answers, option],
+      showModal: true,
+      modalMessage: message,
+      modalButton: "próxima pergunta",
+    }))
+  }
+
+  const handleFoodAnswer = () => {
+    if (foodAnswer.trim()) {
+      setGameState((prev) => ({
+        ...prev,
+        answers: [...prev.answers, foodAnswer],
+        showModal: true,
+        modalMessage: "de novo não, em minha defesa, eu só errei pq tinham MUITAS possibilidades",
+        modalButton: "passar para próxima fase",
+      }))
+    }
+  }
+
+  const handleNextStep = () => {
+    setGameState((prev) => ({
+      ...prev,
+      currentStep: prev.currentStep + 1,
+      showModal: false,
+    }))
+    setFoodAnswer("")
+  }
+
+  const openLetter = () => {
+    setLetterOpening(true)
+    setTimeout(() => {
+      setShowLetter(true)
+    }, 1000)
+  }
+
+  const resetGame = () => {
+    setGameState({
+      currentStep: 0,
+      answers: [],
+      showModal: false,
+      modalMessage: "",
+      modalButton: "",
+    })
+    setShowLetter(false)
+    setLetterOpening(false)
+    setFoodAnswer("")
+  }
+
+  if (gameState.showModal) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-amber-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <Card className="bg-card max-w-md mx-4 animate-bounce">
+            <CardContent className="p-8 text-center">
+              <div className="text-6xl mb-4">
+                <svg
+                  width="64"
+                  height="64"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="mx-auto"
+                >
+                  <circle cx="12" cy="12" r="10" fill="#f59e0b" stroke="#dc2626" strokeWidth="2" />
+                  <circle cx="8" cy="10" r="1" fill="#dc2626" />
+                  <circle cx="16" cy="10" r="1" fill="#dc2626" />
+                  <path d="M8 14s1.5 2 4 2 4-2 4-2" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" />
+                </svg>
+              </div>
+              <p className="font-open-sans text-xl font-bold text-primary mb-6">{gameState.modalMessage}</p>
+              <Button
+                onClick={handleNextStep}
+                className="bg-primary hover:bg-primary/90 text-primary-foreground font-montserrat font-bold px-6 py-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
+              >
+                {gameState.modalButton}
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    )
+  }
+
+  if (showLetter) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-amber-50 flex items-center justify-center p-4">
+        <Card className="max-w-4xl w-full bg-card/95 backdrop-blur-sm shadow-2xl border-2 border-primary/20">
+          <CardContent className="p-8">
+            <div className="text-center mb-8">
+              <h1 className="font-montserrat font-black text-4xl text-primary mb-4 flex items-center justify-center gap-3">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                    fill="#dc2626"
+                  />
+                </svg>
+                Para Adélia
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"
+                    fill="#dc2626"
+                  />
+                </svg>
+              </h1>
+              <div className="w-24 h-1 bg-gradient-to-r from-primary to-secondary mx-auto rounded-full"></div>
+            </div>
+
+            <div className="text-center mb-8">
+              <p className="font-open-sans text-xl text-foreground mb-2">Adélia,</p>
+              <p className="font-open-sans text-lg text-foreground">
+                Porque a verdade é que eu sempre quero falar com você. Sempre quero dizer, sem rodeios, o quanto eu amo
+                você. Não sei como essas palavras vão soar aí do outro lado, nem sei se vão te agradar. Mas sei de uma
+                coisa: não quero morrer com arrependimentos — e calma, ainda falta muito tempo pra isso, espero. O ponto
+                é simples: eu preciso que você saiba. Preciso que entenda que o que sinto por você não é pequeno, não é
+                passageiro. Eu quero te amar.
+              </p>
+              <p>
+                Já te contei algumas vezes sobre momentos que ficaram gravados em mim, como aquele congresso de 2023. E
+                agora, inevitavelmente, lembro do último congresso… aquele dia foi um dos melhores da minha vida. Não
+                passamos tanto tempo juntos, eu sei. Mas cada minuto falando com você pesou mais do que horas com
+                qualquer outra pessoa. Foi inesquecível. Eu me perco nas palavras quando estou diante de você — ou
+                quando escrevo pra você, como agora. Talvez por isso eu fale pouco. E talvez por isso esta carta soe
+                estranha. Ainda mais porque tento vesti-la de poesia, e poesia não é meu forte. Mas, se é por você, eu
+                me esforço. Por você eu tento o impossível.
+              </p>
+              <p>
+                A Bíblia, esse livro vivo, às vezes me sacode como um tapa, mas também sempre me oferece versos que me
+                lembram de você. Como este: "O amor é paciente, é bondoso. Não inveja, não se vangloria, não se
+                orgulha." (1 Coríntios 13:4). Esse amor que não exige nada em troca, que só existe e pronto… é assim que
+                eu sinto. Eu poderia passar páginas inteiras reunindo versículos que me lembram você, mas minha mão
+                cansa. Talvez um dia eu seja forte o bastante pra escrever até cair, só pra te entregar o coração em
+                palavras. Seria bonito, como se fosse um dom secreto. Mas, por enquanto, fica no campo dos sonhos.
+              </p>
+              <p>
+                E quem disse que sonhos não podem se realizar? Talvez um dia eu acorde ao seu lado, chamando você de
+                esposa. Mas isso… bom, isso já é meu coração viajando longe demais.
+              </p>
+              <p>
+                De qualquer forma, esta carta é o que tenho: meu peito aberto, minha alma sem máscara, meu coração
+                inteiro.
+              </p>
+              <p className="text-center font-montserrat font-bold text-lg text-primary">
+                A paz do Senhor, minha bela dama.
+              </p>
+            </div>
+
+            <div className="text-center mt-8 space-y-4">
+              <div className="flex justify-center space-x-2">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                    fill="#dc2626"
+                  />
+                </svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM21 9C21 7.9 20.1 7 19 7C17.9 7 17 7.9 17 9C17 10.1 17.9 11 19 11C20.1 11 21 10.1 21 9ZM7 9C7 7.9 6.1 7 5 7C3.9 7 3 7.9 3 9C3 10.1 3.9 11 5 11C6.1 11 7 10.1 7 9ZM12 22L8 18H16L12 22Z"
+                    fill="#dc2626"
+                  />
+                </svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                    fill="#dc2626"
+                  />
+                </svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM21 9C21 7.9 20.1 7 19 7C17.9 7 17 7.9 17 9C17 10.1 17.9 11 19 11C20.1 11 21 10.1 21 9ZM7 9C7 7.9 6.1 7 5 7C3.9 7 3 7.9 3 9C3 10.1 3.9 11 5 11C6.1 11 7 10.1 7 9ZM12 22L8 18H16L12 22Z"
+                    fill="#dc2626"
+                  />
+                </svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                    fill="#dc2626"
+                  />
+                </svg>
+              </div>
+              <Button
+                onClick={resetGame}
+                className="bg-primary hover:bg-primary/90 text-primary-foreground font-montserrat font-bold px-8 py-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
+              >
+                Voltar ao início
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-amber-50 flex items-center justify-center p-4">
+      <div className="max-w-4xl w-full">
+        <Card className="bg-card/95 backdrop-blur-sm shadow-2xl border-2 border-primary/20 overflow-hidden">
+          <CardContent className="p-8">
+            <div className="text-center mb-8">
+              <h1 className="font-montserrat font-black text-4xl text-primary mb-4 flex items-center justify-center gap-3">
+                {gameState.currentStep === 0 && (
+                  <>
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                        fill="#dc2626"
+                      />
+                    </svg>
+                    Para Adélia
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"
+                        fill="#dc2626"
+                      />
+                    </svg>
+                  </>
+                )}
+                {gameState.currentStep === 1 && (
+                  <>
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M8.1 13.34l2.83-2.83L3.91 3.5a4.008 4.008 0 0 0 0 5.66l4.19 4.18zm6.78-1.81c1.53.71 3.68.21 5.27-1.38 1.91-1.91 2.28-4.65.81-6.12-1.46-1.46-4.20-1.10-6.12.81-1.59 1.59-2.09 3.74-1.38 5.27L3.7 19.87l1.41 1.41L12 14.41l6.88 6.88 1.41-1.41L13.41 13l1.47-1.47z"
+                        fill="#dc2626"
+                      />
+                    </svg>
+                    Pergunta 2
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M8.1 13.34l2.83-2.83L3.91 3.5a4.008 4.008 0 0 0 0 5.66l4.19 4.18zm6.78-1.81c1.53.71 3.68.21 5.27-1.38 1.91-1.91 2.28-4.65.81-6.12-1.46-1.46-4.20-1.10-6.12.81-1.59 1.59-2.09 3.74-1.38 5.27L3.7 19.87l1.41 1.41L12 14.41l6.88 6.88 1.41-1.41L13.41 13l1.47-1.47z"
+                        fill="#dc2626"
+                      />
+                    </svg>
+                  </>
+                )}
+                {gameState.currentStep === 2 && (
+                  <>
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"
+                        fill="#dc2626"
+                      />
+                    </svg>
+                    Sua Surpresa
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"
+                        fill="#dc2626"
+                      />
+                    </svg>
+                  </>
+                )}
+              </h1>
+              <div className="w-24 h-1 bg-gradient-to-r from-primary to-secondary mx-auto rounded-full"></div>
+            </div>
+
+            {gameState.currentStep === 0 && (
+              <div className="space-y-8">
+                <div className="text-center">
+                  <p className="font-open-sans text-xl text-foreground mb-2 flex items-center justify-center gap-2">
+                    Paz do Senhor, Adélia!
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="12" cy="12" r="10" fill="#f59e0b" stroke="#dc2626" strokeWidth="2" />
+                      <circle cx="8" cy="10" r="1" fill="#dc2626" />
+                      <circle cx="16" cy="10" r="1" fill="#dc2626" />
+                      <path d="M8 14s1.5 2 4 2 4-2 4-2" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" />
+                    </svg>
+                  </p>
+                  <p className="font-open-sans text-lg text-foreground">
+                    Fiz esse joguinho só pra você, espero que goste!
+                  </p>
+                </div>
+
+                <p className="font-montserrat font-bold text-2xl text-center text-primary">Qual sua cor favorita?</p>
+
+                <div className="grid gap-4 max-w-2xl mx-auto">
+                  <Button
+                    onClick={() => handleColorAnswer("vermelho")}
+                    className="bg-card hover:bg-red-100 text-foreground border-2 border-border hover:border-red-500 p-6 h-auto text-left font-open-sans font-semibold transition-all duration-300 hover:shadow-lg"
+                  >
+                    <span className="font-montserrat font-bold text-primary mr-3">A)</span>
+                    Vermelho
+                  </Button>
+                  <Button
+                    onClick={() => handleColorAnswer("rosa")}
+                    className="bg-card hover:bg-pink-100 text-foreground border-2 border-border hover:border-pink-500 p-6 h-auto text-left font-open-sans font-semibold transition-all duration-300 hover:shadow-lg"
+                  >
+                    <span className="font-montserrat font-bold text-primary mr-3">B)</span>
+                    Rosa
+                  </Button>
+                  <Button
+                    onClick={() => handleColorAnswer("roxo")}
+                    className="bg-card hover:bg-purple-100 text-foreground border-2 border-border hover:border-purple-500 p-6 h-auto text-left font-open-sans font-semibold transition-all duration-300 hover:shadow-lg"
+                  >
+                    <span className="font-montserrat font-bold text-primary mr-3">C)</span>
+                    Roxo
+                  </Button>
+                  <Button
+                    onClick={() => handleColorAnswer("outro")}
+                    className="bg-card hover:bg-primary/10 text-foreground border-2 border-border hover:border-primary p-6 h-auto text-left font-open-sans font-semibold transition-all duration-300 hover:shadow-lg"
+                  >
+                    <span className="font-montserrat font-bold text-primary mr-3">D)</span>
+                    Outro
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {gameState.currentStep === 1 && (
+              <div className="space-y-8">
+                <p className="font-montserrat font-bold text-2xl text-center text-primary">Qual sua comida favorita?</p>
+
+                <div className="max-w-md mx-auto space-y-4">
+                  <Input
+                    type="text"
+                    placeholder="Digite sua comida favorita..."
+                    value={foodAnswer}
+                    onChange={(e) => setFoodAnswer(e.target.value)}
+                    className="px-4 py-3 text-lg border-2 border-border focus:border-primary focus:ring-2 focus:ring-ring font-open-sans"
+                    onKeyPress={(e) => {
+                      if (e.key === "Enter") {
+                        handleFoodAnswer()
+                      }
+                    }}
+                  />
+                  <Button
+                    onClick={handleFoodAnswer}
+                    disabled={!foodAnswer.trim()}
+                    className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-montserrat font-bold px-6 py-3 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300"
+                  >
+                    Responder
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {gameState.currentStep === 2 && (
+              <div className="text-center space-y-8">
+                <p className="font-open-sans text-xl text-foreground">
+                  Bom, chegou a hora... preparei algo especial pra você
+                </p>
+
+                <div className="flex justify-center">
+                  <div
+                    className={`relative transition-transform duration-1000 ${letterOpening ? "animate-pulse scale-110" : ""}`}
+                    style={{
+                      transform: letterOpening ? "rotateY(180deg)" : "rotateY(0deg)",
+                      transformStyle: "preserve-3d",
+                    }}
+                  >
+                    <div className="cursor-pointer hover:scale-105 transition-transform duration-300">
+                      <svg width="128" height="128" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                          d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"
+                          fill="#dc2626"
+                        />
+                        <path
+                          d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                          fill="#f59e0b"
+                          transform="translate(6,6) scale(0.5)"
+                        />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+
+                <Button
+                  onClick={openLetter}
+                  disabled={letterOpening}
+                  className="bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-white font-montserrat font-bold px-8 py-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 text-lg"
+                >
+                  {letterOpening ? "Abrindo..." : "ABRIR"}
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <div className="fixed inset-0 pointer-events-none overflow-hidden">
+          {[...Array(8)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute text-primary/20 animate-bounce"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 3}s`,
+                animationDuration: `${4 + Math.random() * 2}s`,
+              }}
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                  fill="currentColor"
+                />
+              </svg>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
